@@ -5,6 +5,8 @@ from app.routes.auth import router as auth_router
 from app.routes.users import router as users_router
 from app.routes.founders import router as founders_router
 from app.routes.businesses import router as businesses_router
+from app.routes.opportunities import router as opportunities_router
+from app.routes.applications import router as applications_router
 
 
 app = FastAPI(
@@ -19,6 +21,8 @@ app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(founders_router)
 app.include_router(businesses_router)
+app.include_router(opportunities_router)
+app.include_router(applications_router)
 
 
 @app.get("/")
