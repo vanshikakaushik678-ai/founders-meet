@@ -31,6 +31,8 @@ import {
   LogOut,
   Flag,
   Info,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import Hero from "../components/Hero";
 import Fields from "../components/Fields";
@@ -71,6 +73,7 @@ export default function App() {
     [message, D] = useState(""),
     [ready, R] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const [closed, setClosed] = useState(false);
   useEffect(() => {
     try {
       const raw = localStorage.getItem(key);
@@ -1140,8 +1143,15 @@ export default function App() {
   }
   return (
     <>
-      <header>
+      <header className={closed ? "sidebar closed" : "sidebar"}>
         <div className="wrap row">
+          <button
+            className="toggle"
+            aria-label={closed ? "Open sidebar" : "Close sidebar"}
+            onClick={() => setClosed(!closed)}
+          >
+            {closed ? <PanelLeftOpen /> : <PanelLeftClose />}
+          </button>
           <button className="brand" onClick={() => go("Discover")}>
             <svg viewBox="0 0 36 36" fill="currentColor">
               <path d="M1 32V11L10 2v21zm12 0V12L23 2h13L23 15v8z" />
