@@ -1,4 +1,3 @@
-
 from fastapi import FastAPI
 
 from app.routes.auth import router as auth_router
@@ -7,6 +6,9 @@ from app.routes.founders import router as founders_router
 from app.routes.businesses import router as businesses_router
 from app.routes.opportunities import router as opportunities_router
 from app.routes.applications import router as applications_router
+from app.routes.connections import router as connections_router
+from app.routes.conversations import router as conversations_router
+from app.routes.messages import router as messages_router
 
 
 app = FastAPI(
@@ -23,6 +25,9 @@ app.include_router(founders_router)
 app.include_router(businesses_router)
 app.include_router(opportunities_router)
 app.include_router(applications_router)
+app.include_router(connections_router)
+app.include_router(conversations_router)
+app.include_router(messages_router)
 
 
 @app.get("/")

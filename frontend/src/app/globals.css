@@ -1532,3 +1532,72 @@ dialog p {
     height: 48px;
   }
 }
+
+:root {
+  --blue: #5b2fc9;
+  --accent: #5b2fc9;
+  --paper: #f7f5ff;
+  --line: #e6e0f5;
+  --ink: #1e1645;
+  --soft: #ede7fd;
+}
+.brand svg { color: var(--blue); }
+
+@media (min-width: 941px) {
+  header.sidebar {
+    position: fixed; inset: 0 auto 0 0; width: 240px; z-index: 5;
+    border-right: 1px solid var(--line); border-bottom: 0;
+  }
+  .sidebar .wrap {
+    width: 100%; height: 100%; padding: 24px 16px; gap: 28px;
+    flex-direction: column; align-items: stretch; justify-content: flex-start;
+  }
+  .sidebar .brand { justify-content: flex-start; }
+  .sidebar nav {
+    flex-direction: column; align-items: stretch; height: auto; gap: 6px;
+  }
+  .sidebar nav button { justify-content: flex-start; height: 44px; padding: 0 12px; }
+  .sidebar nav svg { display: block; }
+  .sidebar nav .active { background: var(--soft); color: var(--blue); }
+  .sidebar nav .active:after { display: none; }
+  .sidebar .user { margin-top: auto; }
+  header.sidebar ~ main.wrap { width: auto; margin: 0 32px 0 272px; }
+}
+.directory .actions .soft {
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 8px 16px;
+}
+
+.toggle { display: none; }
+
+@media (min-width: 941px) {
+  header.sidebar { overflow: hidden; transition: width 0.3s ease; }
+  header.sidebar ~ main.wrap { transition: margin-left 0.3s ease; }
+
+  .sidebar .toggle {
+    display: flex; width: 30px; padding: 6px;
+    margin-left: calc(100% - 30px);
+    transition: margin-left 0.3s ease;
+  }
+  .sidebar .brand,
+  .sidebar nav button {
+    justify-content: flex-start; white-space: nowrap; overflow: hidden;
+    transition: font-size 0.3s ease, padding 0.3s ease;
+  }
+
+  header.sidebar.closed { width: 76px; }
+  header.sidebar.closed ~ main.wrap { margin-left: 108px; }
+  .sidebar.closed .toggle { margin-left: calc(50% - 15px); }
+  .sidebar.closed .brand { font-size: 0; padding-left: 5px; }
+  .sidebar.closed nav button { font-size: 0; padding-left: 13px; }
+  .sidebar.closed .user { flex-direction: column; }
+}
+
+.welcome {
+  background: var(--soft);
+  border-radius: 16px;
+  padding: 28px;
+  margin-bottom: 24px;
+}
+.welcome p { margin: 6px 0 16px; }

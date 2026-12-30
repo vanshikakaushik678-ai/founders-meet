@@ -31,9 +31,12 @@ import {
   LogOut,
   Flag,
   Info,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import Hero from "../components/Hero";
 import Fields from "../components/Fields";
+import Admin from "../components/Admin";
 import { initial } from "../features/state";
 import { Person } from "../features/discovery/data";
 
@@ -71,6 +74,7 @@ export default function App() {
     [message, D] = useState(""),
     [ready, R] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const [closed, setClosed] = useState(false);
   useEffect(() => {
     try {
       const raw = localStorage.getItem(key);
@@ -598,7 +602,13 @@ export default function App() {
       case "Dashboard":
         return (
           <>
-            <h1>Dashboard</h1>
+            <section className="welcome">
+              <h2>Welcome back, {s.me.name}! 👋</h2>
+              <p>Let&apos;s turn your ideas into impact.</p>
+              <button className="primary" onClick={() => go("Opportunities")}>
+                Explore opportunities
+              </button>
+            </section>
             <div className="grid">
               {[
                 ["Tracked founders", s.connected.length, "My Network"],
@@ -630,66 +640,9 @@ export default function App() {
           </>
         );
       case "Admin":
-        return (
-          <section className="panel">
-            <h1>Demo administration</h1>
-            <p>
-              {s.people.length} directory profiles · {s.jobs.length}{" "}
-              opportunities
-            </p>
-            <h3>Verification · {s.verification}</h3>
-            {s.verification === "Pending" &&
-              ["Approved", "Rejected"].map((x) => (
-                <button
-                  className="soft"
-                  key={x}
-                  onClick={() =>
-                    update({
-                      verification: x,
-                      alerts: ["Verification " + x, ...s.alerts],
-                      read: false,
-                    })
-                  }
-                >
-                  {x}
-                </button>
-              ))}
-            <h3>Reports ({s.reports.length})</h3>
-            {s.reports.map((r, i) => (
-              <button
-                className="borderBtn"
-                key={i}
-                onClick={() =>
-                  update({ reports: s.reports.filter((_, j) => i !== j) })
-                }
-              >
-                {r} · Resolve
-              </button>
-            ))}
-            <h3>Applications ({s.applications.length})</h3>
-            {s.applications.map((a) => (
-              <label key={a.job}>
-                {s.jobs.find((j) => j.id === a.job)?.title}
-                <select
-                  value={a.status}
-                  onChange={(e) =>
-                    update({
-                      applications: s.applications.map((b) =>
-                        b === a ? { ...a, status: e.target.value } : b,
-                      ),
-                    })
-                  }
-                >
-                  {["Applied", "Shortlisted", "Accepted", "Declined"].map(
-                    (x) => (
-                      <option key={x}>{x}</option>
-                    ),
-                  )}
-                </select>
-              </label>
-            ))}
-          </section>
-        );
+        return <Admin />;
+      
+        
       default:
         return (
           <>
@@ -1140,8 +1093,15 @@ export default function App() {
   }
   return (
     <>
-      <header>
+      <header className={closed ? "sidebar closed" : "sidebar"}>
         <div className="wrap row">
+          <button
+            className="toggle"
+            aria-label={closed ? "Open sidebar" : "Close sidebar"}
+            onClick={() => setClosed(!closed)}
+          >
+            {closed ? <PanelLeftOpen /> : <PanelLeftClose />}
+          </button>
           <button className="brand" onClick={() => go("Discover")}>
             <svg viewBox="0 0 36 36" fill="currentColor">
               <path d="M1 32V11L10 2v21zm12 0V12L23 2h13L23 15v8z" />
