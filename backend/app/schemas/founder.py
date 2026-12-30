@@ -1,3 +1,4 @@
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -27,7 +28,7 @@ class FounderBase(BaseModel):
 
 
 class FounderCreate(FounderBase):
-    user_id: int = Field(gt=0)
+    pass
 
 
 class FounderUpdate(BaseModel):

@@ -1,3 +1,4 @@
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -38,7 +39,7 @@ class BusinessBase(BaseModel):
 
 
 class BusinessCreate(BusinessBase):
-    founder_id: int = Field(gt=0)
+    pass
 
 
 class BusinessUpdate(BaseModel):
