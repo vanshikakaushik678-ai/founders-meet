@@ -1,0 +1,16 @@
+.admin { display: flex; flex-direction: column; gap: 18px; }
+.admin-head, .admin-tabs, .admin-row, .admin-pages { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.admin-head { justify-content: space-between; }
+.admin-tabs button { padding: 8px 16px; border-radius: 30px; }
+.admin-tabs button[aria-pressed="true"] { background: #5b2fc9; color: #fff; }
+.admin-box { background: #fff; border: 1px solid #e6e0f5; border-radius: 14px; padding: 18px; }
+.admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+.admin-stats strong { display: block; font-size: 30px; color: #5b2fc9; }
+.admin-scroll { overflow-x: auto; }
+.admin table { width: 100%; border-collapse: collapse; margin: 12px 0; min-width: 560px; }
+.admin th, .admin td { text-align: left; padding: 10px; border-bottom: 1px solid #e6e0f5; }
+.admin-row { padding: 10px 0; border-bottom: 1px solid #e6e0f5; }
+.admin-row span { flex: 1; min-width: 180px; }
+.admin-pages { justify-content: center; }
+.admin button:disabled { opacity: 0.4; cursor: default; }
+.admin .primary { background: #5b2fc9; }
