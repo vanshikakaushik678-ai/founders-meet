@@ -10,6 +10,7 @@ from app.routes.applications import router as applications_router
 from app.routes.connections import router as connections_router
 from app.routes.conversations import router as conversations_router
 from app.routes.messages import router as messages_router
+from app.routes.notifications import router as notifications_router
 
 
 app = FastAPI(
@@ -29,6 +30,7 @@ app.include_router(applications_router)
 app.include_router(connections_router)
 app.include_router(conversations_router)
 app.include_router(messages_router)
+app.include_router(notifications_router)
 
 
 @app.get("/")

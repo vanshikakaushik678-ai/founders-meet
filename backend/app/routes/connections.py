@@ -10,6 +10,7 @@ from app.schemas.connection import (
     ConnectionResponse,
     ConnectionStatusUpdate,
 )
+from app.schemas.notification import NotificationCreate
 from app.services.connection_service import (
     create_connection,
     delete_connection,
@@ -20,6 +21,7 @@ from app.services.connection_service import (
     list_sent_requests,
     update_connection_status,
 )
+from app.services.notification_service import create_notification
 from app.services.user_service import get_public_user
 
 router = APIRouter(
@@ -59,13 +61,25 @@ def send_connection_request(
         )
 
     try:
-        return create_connection(db, current_user.id, connection_data)
+        connection = create_connection(db, current_user.id, connection_data)
     except IntegrityError:
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="A connection or request already exists",
         )
+
+    create_notification(
+        db,
+        NotificationCreate(
+            user_id=connection.receiver_id,
+            title="New connection request",
+            message=f"{current_user.full_name} wants to connect with you",
+            notification_type="connection_request",
+        ),
+    )
+
+    return connection
 
 
 @router.get("/my", response_model=list[ConnectionResponse])
@@ -140,7 +154,20 @@ def respond_to_request(
             detail="This request has already been answered",
         )
 
-    return update_connection_status(db, connection, status_data.status)
+    connection = update_connection_status(db, connection, status_data.status)
+
+    if connection.status == "accepted":
+        create_notification(
+            db,
+            NotificationCreate(
+                user_id=connection.sender_id,
+                title="Connection request accepted",
+                message=f"{current_user.full_name} accepted your request",
+                notification_type="connection_accepted",
+            ),
+        )
+
+    return connection
 
 
 @router.delete(
