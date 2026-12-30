@@ -10,6 +10,7 @@ from app.schemas.message import (
     MessageReadUpdate,
     MessageResponse,
 )
+from app.schemas.notification import NotificationCreate
 from app.services.connection_service import get_connection_between
 from app.services.conversation_service import (
     get_conversation_by_id,
@@ -21,6 +22,7 @@ from app.services.messaging_service import (
     list_conversation_messages,
     update_read_status,
 )
+from app.services.notification_service import create_notification
 
 router = APIRouter(
     prefix="/api/v1/messages",
@@ -81,7 +83,21 @@ def send_message(
                 detail="You can only message your accepted connections",
             )
 
-    return create_message(db, conversation, current_user.id, content)
+    message = create_message(db, conversation, current_user.id, content)
+
+    for participant in conversation.participants:
+        if participant.user_id != current_user.id:
+            create_notification(
+                db,
+                NotificationCreate(
+                    user_id=participant.user_id,
+                    title="New message",
+                    message=f"{current_user.full_name} sent you a message",
+                    notification_type="new_message",
+                ),
+            )
+
+    return message
 
 
 @router.get(
