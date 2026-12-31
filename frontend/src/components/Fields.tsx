@@ -40,13 +40,20 @@ export default function Fields({
               maxLength={500}
             />
           ) : (
-            <input
-              required
-              type={key === "email" ? "email" : "text"}
-              maxLength={70}
-              name={key}
-              defaultValue={values[key]}
-            />
+           <input
+  required
+  type={
+    key === "email"
+      ? "email"
+      : key === "password"
+        ? "password"
+        : "text"
+  }
+  minLength={key === "password" ? 8 : undefined}
+  maxLength={key === "password" ? 128 : 70}
+  name={key}
+  defaultValue={values[key]}
+/>
           )}
         </label>
       ))}

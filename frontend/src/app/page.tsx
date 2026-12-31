@@ -39,6 +39,15 @@ import Fields from "../components/Fields";
 import Admin from "../components/Admin";
 import { initial } from "../features/state";
 import { Person } from "../features/discovery/data";
+import {
+  registerUser,
+  loginUser,
+  getCurrentUser,
+  getMyFounderProfile,
+  createFounderProfile,
+  updateFounderProfile,
+  type FounderProfile,
+} from "../lib/api";
 
 const nav = [
   ["Discover", Compass],
@@ -58,6 +67,7 @@ const fields = {
   bio: "About",
 };
 const key = "founders-meet-india-v1";
+const authKey = "founders-meet-auth-token";
 export default function App() {
   const [compact, mode] = useState(true),
     [expand, toggle] = useState(false);
@@ -75,6 +85,16 @@ export default function App() {
     [ready, R] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const [closed, setClosed] = useState(false);
+  const [authUser, setAuthUser] = useState<{
+  id: number;
+  full_name: string;
+  email: string;
+  role: string;
+} | null>(null);
+
+const [authToken, setAuthToken] = useState<string | null>(null);
+const [founderProfile, setFounderProfile] = useState<FounderProfile | null>(null);
+const [profileLoading, setProfileLoading] = useState(false);
   useEffect(() => {
     try {
       const raw = localStorage.getItem(key);
@@ -108,6 +128,63 @@ export default function App() {
         H("Browser storage unavailable");
       }
   }, [ready, s]);
+  useEffect(() => {
+  const token = localStorage.getItem(authKey);
+
+  if (!token) return;
+
+  getCurrentUser(token)
+    .then((user) => {
+      setAuthToken(token);
+      setAuthUser({
+        id: user.id,
+        full_name: user.full_name,
+        email: user.email,
+        role: user.role,
+      });
+
+      set((old) => ({
+        ...old,
+        active: true,
+        me: {
+          ...old.me,
+          name: user.full_name,
+        },
+      }));
+    })
+    .catch(() => {
+      localStorage.removeItem(authKey);
+      setAuthToken(null);
+      setAuthUser(null);
+    });
+}, []);
+  useEffect(() => {
+    if (!authToken) {
+      setFounderProfile(null);
+      return;
+    }
+
+    let cancelled = false;
+    setProfileLoading(true);
+    getMyFounderProfile(authToken)
+      .then((profile) => {
+        if (!cancelled) setFounderProfile(profile);
+      })
+      .catch((error) => {
+        // A 404 means this account has not created its Founder profile yet.
+        if (!cancelled && !String(error instanceof Error ? error.message : error).toLowerCase().includes("founder profile not found")) {
+          H(error instanceof Error ? error.message : "Could not load founder profile");
+        }
+        if (!cancelled) setFounderProfile(null);
+      })
+      .finally(() => {
+        if (!cancelled) setProfileLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authToken]);
   useEffect(() => {
     if (modal) dialog.current?.showModal();
     else dialog.current?.close();
@@ -484,7 +561,10 @@ export default function App() {
             Continue as {s.me.name}
           </button>
           <button className="borderBtn" onClick={() => open("Register")}>
-            Create a demo profile
+            Create account
+          </button>
+          <button className="soft" onClick={() => open("Login")}>
+            Login to your account
           </button>
         </section>
       );
@@ -762,8 +842,12 @@ export default function App() {
       case "Account":
         return (
           <div className="menu">
-            <h3>{s.me.name}</h3>
-            <small>Local demo account</small>
+            <h3>{authUser?.full_name || s.me.name}</h3>
+            <small>
+              {authUser && authToken
+                ? `${authUser.email} · ${authUser.role}`
+                : "Local demo account"}
+            </small>
             {(
               [
                 ["Profile", UserRound],
@@ -784,15 +868,25 @@ export default function App() {
                 {a}
               </button>
             ))}
+            {!(authUser && authToken) && (
+              <button onClick={() => open("Login")}>
+                <UserRound />
+                Login to an account
+              </button>
+            )}
             <button
               onClick={() => {
+                localStorage.removeItem(authKey);
+                setAuthToken(null);
+                setAuthUser(null);
                 M("");
                 update({ active: false });
                 go("Discover");
+                H("Signed out successfully");
               }}
             >
               <LogOut />
-              Sign out of demo
+              Sign out
             </button>
           </div>
         );
@@ -985,16 +1079,144 @@ export default function App() {
           </>
         );
       case "Register":
+        return (
+          <form
+            className="stack"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const form = new FormData(e.currentTarget);
+              try {
+                await registerUser({
+                  full_name: String(form.get("full_name") || "").trim(),
+                  email: String(form.get("email") || "").trim(),
+                  password: String(form.get("password") || ""),
+                });
+                H("Account created successfully. Please log in.");
+                M("Login");
+              } catch (error) {
+                H(error instanceof Error ? error.message : "Registration failed");
+              }
+            }}
+          >
+            <label>
+              Full name
+              <input
+                name="full_name"
+                type="text"
+                minLength={2}
+                maxLength={100}
+                autoComplete="name"
+                required
+              />
+            </label>
+            <label>
+              Email
+              <input
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+              />
+            </label>
+            <label>
+              Password
+              <input
+                name="password"
+                type="password"
+                minLength={8}
+                maxLength={128}
+                autoComplete="new-password"
+                required
+              />
+            </label>
+            <button className="primary" type="submit">
+              Create account
+            </button>
+            <button
+              className="borderBtn"
+              type="button"
+              onClick={() => M("Login")}
+            >
+              Already have an account? Login
+            </button>
+          </form>
+        );
+      case "Login":
+        return (
+          <form
+            className="stack"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const form = new FormData(e.currentTarget);
+              try {
+                const result = await loginUser({
+                  email: String(form.get("email") || "").trim(),
+                  password: String(form.get("password") || ""),
+                });
+                const user = await getCurrentUser(result.access_token);
+                localStorage.setItem(authKey, result.access_token);
+                setAuthToken(result.access_token);
+                setAuthUser({
+                  id: user.id,
+                  full_name: user.full_name,
+                  email: user.email,
+                  role: user.role,
+                });
+                set((old) => ({
+                  ...old,
+                  active: true,
+                  me: {
+                    ...old.me,
+                    name: user.full_name,
+                  },
+                }));
+                H("Login successful!");
+                M("");
+              } catch (error) {
+                H(error instanceof Error ? error.message : "Login failed");
+              }
+            }}
+          >
+            <label>
+              Email
+              <input
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+              />
+            </label>
+            <label>
+              Password
+              <input
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                required
+              />
+            </label>
+            <button className="primary" type="submit">
+              Login
+            </button>
+            <button
+              className="borderBtn"
+              type="button"
+              onClick={() => M("Register")}
+            >
+              Create a new account
+            </button>
+          </form>
+        );
       case "Edit profile":
       case "Create business":
         return (
           <Fields
             fields={fields}
-            values={modal === "Register" ? {} : s.me}
+            values={s.me}
             action={
               modal === "Create business" ? "List business" : "Save profile"
             }
-            submit={(v) => {
+            submit={async (v) => {
               if (modal === "Create business") {
                 update(
                   {
@@ -1012,11 +1234,34 @@ export default function App() {
                   "Business listed",
                 );
                 go("Discover");
-              } else
-                update(
-                  { me: { ...s.me, ...v }, active: true },
-                  "Profile saved",
-                );
+                M("");
+                return;
+              }
+
+              update({ me: { ...s.me, ...v }, active: true });
+
+              // Demo profiles remain local. Authenticated profiles are saved to the API.
+              if (authToken) {
+                try {
+                  const payload = {
+                    headline: String(v.role ?? "").trim() || null,
+                    bio: String(v.bio ?? "").trim() || null,
+                    location: String(v.city ?? "").trim() || null,
+                  };
+
+                  const savedProfile = founderProfile
+                    ? await updateFounderProfile(authToken, payload)
+                    : await createFounderProfile(authToken, payload);
+
+                  setFounderProfile(savedProfile);
+                  H("Founder profile saved to your account");
+                } catch (error) {
+                  H(error instanceof Error ? error.message : "Could not save founder profile");
+                  return;
+                }
+              } else {
+                H("Demo profile saved in this browser");
+              }
               M("");
             }}
           />
