@@ -11,6 +11,8 @@ from app.routes.conversations import router as conversations_router
 from app.routes.messages import router as messages_router
 from app.routes.notifications import router as notifications_router
 from app.routes.verification import router as verification_router
+from app.routes.reports import router as reports_router
+from app.routes.admin import router as admin_router
 
 
 app = FastAPI(
@@ -32,6 +34,8 @@ app.include_router(conversations_router)
 app.include_router(messages_router)
 app.include_router(notifications_router)
 app.include_router(verification_router)
+app.include_router(reports_router)
+app.include_router(admin_router)
 
 
 @app.get("/")
