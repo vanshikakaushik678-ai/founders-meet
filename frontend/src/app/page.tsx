@@ -37,6 +37,7 @@ import {
 import Hero from "../components/Hero";
 import Fields from "../components/Fields";
 import Admin from "../components/Admin";
+import MyBusinesses from "../features/business/MyBusinesses";
 import { initial } from "../features/state";
 import { Person } from "../features/discovery/data";
 import {
@@ -714,9 +715,13 @@ const [profileLoading, setProfileLoading] = useState(false);
                 </article>
               ))}
             </div>
-            <button className="primary" onClick={() => open("Create business")}>
-              Add a business
-            </button>
+            {authToken ? (
+              <MyBusinesses token={authToken} notify={H} />
+            ) : (
+              <button className="primary" onClick={() => open("Create business")}>
+                Add a business
+              </button>
+            )}
           </>
         );
       case "Admin":
